@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sidona Business Management System</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f3f6f4;color:#26352c}
+header{background:#246b4b;color:white;padding:24px;text-align:center}
+header h1{margin:0 0 8px}
+nav{background:white;padding:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px #0001}
+nav button{border:0;padding:11px 14px;border-radius:6px;background:#e5eee8;color:#246b4b;font-weight:bold;cursor:pointer}
+nav button.active,nav button:hover{background:#246b4b;color:white}
+.container{max-width:1200px;margin:24px auto;padding:0 16px}
+.section{display:none}.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card,.panel{background:white;padding:18px;border-radius:10px;margin-bottom:17px;box-shadow:0 2px 8px #0000000c}
+.card small{color:#66756c}.card strong{display:block;font-size:25px;color:#246b4b;margin-top:8px}
+h2{color:#246b4b;margin-top:0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
+input,select{width:100%;padding:11px;border:1px solid #ccd8d0;border-radius:6px;background:white}
+.btn{background:#246b4b;color:white;border:0;padding:11px 17px;border-radius:6px;cursor:pointer;margin-top:20px}
+.btn:hover{background:#174d35}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e0e8e2;font-size:14px}
+th{background:#eaf4ee;color:#246b4b}
+.table-wrap{overflow-x:auto}
+.note{font-size:13px;color:#68766d;line-height:1.5}
+.subnav{font-size:12px;font-weight:bold;color:#7b887f;margin:5px 0 14px}
+footer{text-align:center;padding:20px;color:#68766d}
+@media(max-width:600px){nav button{flex:1 1 42%}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SIDONA BUSINESS MANAGEMENT SYSTEM</h1>
+<p>Integrated Operations and Financial Management</p>
+<p>Sidona Industries Private Limited</p>
+</header>
+
+<nav>
+<button class="active" onclick="show('dashboard',this)">Dashboard</button>
+<button onclick="show('production',this)">Production</button>
+<button onclick="show('materials',this)">Raw Materials</button>
+<button onclick="show('inventory',this)">Inventory</button>
+<button onclick="show('sales',this)">Sales</button>
+<button onclick="show('forecast',this)">Forecasting</button>
+<button onclick="show('finance',this)">Finance</button>
+<button onclick="show('budget',this)">Budget</button>
+<button onclick="show('payments',this)">Payments</button>
+<button onclick="show('gst',this)">GST Records</button>
+<button onclick="show('reports',this)">Reports</button>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section active">
+<h2>Business Dashboard</h2>
+<div class="cards">
+<div class="card"><small>Total Production</small><strong id="dProduction">0 kg</strong></div>
+<div class="card"><small>Raw Sugarcane Received</small><strong id="dMaterials">0 kg</strong></div>
+<div class="card"><small>Finished Stock</small><strong id="dStock">0 kg</strong></div>
+<div class="card"><small>Total Sales</small><strong id="dSales">₹0</strong></div>
+<div class="card"><small>Total Expenses</small><strong id="dExpenses">₹0</strong></div>
+<div class="card"><small>Estimated Profit / Loss</small><strong id="dProfit">₹0</strong></div>
+</div>
+<div class="panel">
+<h2>System Overview</h2>
+<p>This application combines the factory's operational and financial activities in one place. It can help record production, purchases, inventory, sales, expenses, budgets and payments.</p>
+<p class="note">Enter actual information into the relevant modules. Dashboard figures update automatically.</p>
+</div>
+</section>
+
+<!-- PRODUCTION -->
+<section id="production" class="section">
+<div class="panel">
+<h2>Production Management</h2>
+<form id="productionForm">
+<div><label>Date</label><input type="date" id="pDate" required></div>
+<div><label>Product</label><select id="pProduct">
+<option>Jaggery Powder</option><option>Pesi Gur</option><option>Haldi Gur</option><option>Masala Gur</option><option>Cube Gur</option><option>Peanut Gur</option><option>Dry Fruit Gur</option>
+</select></div>
+<div><label>Quantity Produced (kg)</label><input type="number" id="pQty" min="0.1" step="0.1" required></div>
+<div><button class="btn">Save Production</button></div>
+</form>
+</div>
+<div class="panel"><h2>Production Records</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Quantity</th></tr></thead><tbody id="pTable"></tbody></table></div></div>
+</section>
+
+<!-- MATERIALS -->
+<section id="materials" class="section">
+<div class="panel">
+<h2>Raw Material Management</h2>
+<form id="materialForm">
+<div><label>Date</label><input type="date" id="mDate" required></div>
+<div><label>Material</label><select id="mName"><option>Sugarcane</option><option>Packaging Material</option><option>Other</option></select></div>
+<div><label>Source</label><select id="mSource"><option>Company's Own Farm</option><option>Nearby Farmers</option><option>Other Suppliers</option></select></div>
+<div><label>Supplier / Farmer</label><input id="mSupplier" placeholder="Optional"></div>
+<div><label>Quantity (kg)</label><input type="number" id="mQty" min="0.1" step="0.1" required></div>
+<div><label>Total Purchase Cost (₹)</label><input type="number" id="mCost" min="0" step="0.01" value="0"></div>
+<div><button class="btn">Save Material</button></div>
+</form>
+</div>
+<div class="panel"><h2>Material Records</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Material</th><th>Source</th><th>Supplier</th><th>Quantity</th><th>Cost</th></tr></thead><tbody id="mTable"></tbody></table></div></div>
+</section>
+
+<!-- INVENTORY -->
+<section id="inventory" class="section">
+<div class="panel">
+<h2>Finished Goods Inventory</h2>
+<p class="note">Production increases available stock. Recorded sales reduce stock.</p>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Available Stock (kg)</th></tr></thead><tbody id="iTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- SALES -->
+<section id="sales" class="section">
+<div class="panel">
+<h2>Sales and Customer Orders</h2>
+<form id="salesForm">
+<div><label>Date</label><input type="date" id="sDate" required></div>
+<div><label>Customer Name</label><input id="sCustomer" required></div>
+<div><label>Product</label><select id="sProduct">
+<option>Jaggery Powder</option><option>Pesi Gur</option><option>Haldi Gur</option><option>Masala Gur</option><option>Cube Gur</option><option>Peanut Gur</option><option>Dry Fruit Gur</option>
+</select></div>
+<div><label>Quantity Sold (kg)</label><input type="number" id="sQty" min="0.1" step="0.1" required></div>
+<div><label>Total Sale Amount (₹)</label><input type="number" id="sAmount" min="0" step="0.01" required></div>
+<div><label>GST Amount (₹), if applicable</label><input type="number" id="sGST" min="0" step="0.01" value="0"></div>
+<div><button class="btn">Save Sale</button></div>
+</form>
+</div>
+<div class="panel"><h2>Sales Records</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Quantity</th><th>Sale</th><th>GST</th></tr></thead><tbody id="sTable"></tbody></table></div></div>
+</section>
+
+<!-- FORECAST -->
+<section id="forecast" class="section">
+<div class="panel">
+<h2>Demand Forecasting</h2>
+<p class="note">Enter previous monthly sales for a product. The application calculates a simple average of the latest three entries.</p>
+<form id="forecastForm">
+<div><label>Month</label><input type="month" id="fMonth" required></div>
+<div><label>Product</label><select id="fProduct">
+<option>Jaggery Powder</option><option>Pesi Gur</option><option>Haldi Gur</option><option>Masala Gur</option><option>Cube Gur</option><option>Peanut Gur</option><option>Dry Fruit Gur</option>
+</select></div>
+<div><label>Monthly Sales (kg)</label><input type="number" id="fQty" min="0" step="0.1" required></div>
+<div><button class="btn">Save Monthly Sales</button></div>
+</form>
+</div>
+<div class="panel"><h2>Estimated Demand</h2><button class="btn" type="button" onclick="calculateForecast()">Calculate Forecast</button><h3 id="fResult">No forecast calculated yet.</h3></div>
+<div class="panel"><h2>Monthly Sales History</h2><div class="table-wrap"><table><thead><tr><th>Month</th><th>Product</th><th>Sales (kg)</th></tr></thead><tbody id="fTable"></tbody></table></div></div>
+</section>
+
+<!-- FINANCE -->
+<section id="finance" class="section">
+<div class="panel">
+<h2>Income and Expense Management</h2>
+<form id="financeForm">
+<div><label>Date</label><input type="date" id="finDate" required></div>
+<div><label>Transaction Type</label><select id="finType"><option>Income</option><option>Expense</option></select></div>
+<div><label>Category</label><select id="finCategory">
+<option>Product Sales</option><option>Raw Material</option><option>Employee Salary</option><option>Electricity</option><option>Transportation</option><option>Packaging</option><option>Maintenance</option><option>Other</option>
+</select></div>
+<div><label>Description</label><input id="finDescription" placeholder="Transaction details"></div>
+<div><label>Amount (₹)</label><input type="number" id="finAmount" min="0.01" step="0.01" required></div>
+<div><button class="btn">Save Transaction</button></div>
+</form>
+</div>
+<div class="cards">
+<div class="card"><small>Total Income</small><strong id="fIncome">₹0</strong></div>
+<div class="card"><small>Total Expenses</small><strong id="fExpense">₹0</strong></div>
+<div class="card"><small>Net Profit / Loss</small><strong id="fNet">₹0</strong></div>
+</div>
+<div class="panel"><h2>Financial Transactions</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead><tbody id="finTable"></tbody></table></div></div>
+</section>
+
+<!-- BUDGET -->
+<section id="budget" class="section">
+<div class="panel">
+<h2>Monthly Budget Management</h2>
+<form id="budgetForm">
+<div><label>Month</label><input type="month" id="bMonth" required></div>
+<div><label>Expense Category</label><select id="bCategory">
+<option>Raw Material</option><option>Employee Salary</option><option>Electricity</option><option>Transportation</option><option>Packaging</option><option>Maintenance</option><option>Other</option>
+</select></div>
+<div><label>Budget Amount (₹)</label><input type="number" id="bAmount" min="0.01" required></div>
+<div><button class="btn">Save Budget</button></div>
+</form>
+</div>
+<div class="panel"><h2>Budget Comparison</h2><div class="table-wrap"><table><thead><tr><th>Month</th><th>Category</th><th>Budget</th><th>Actual Expenses</th><th>Remaining</th></tr></thead><tbody id="bTable"></tbody></table></div></div>
+</section>
+
+<!-- PAYMENTS -->
+<section id="payments" class="section">
+<div class="panel">
+<h2>Supplier and Customer Payment Tracking</h2>
+<form id="paymentForm">
+<div><label>Date</label><input type="date" id="payDate" required></div>
+<div><label>Payment Type</label><select id="payType"><option>Supplier Payment</option><option>Customer Receivable</option></select></div>
+<div><label>Person / Business Name</label><input id="payPerson" required></div>
+<div><label>Amount (₹)</label><input type="number" id="payAmount" min="0.01" required></div>
+<div><label>Status</label><select id="payStatus"><option>Pending</option><option>Paid</option><option>Received</option></select></div>
+<div><label>Reference / Notes</label><input id="payNote"></div>
+<div><button class="btn">Save Payment Record</button></div>
+</form>
+</div>
+<div class="panel"><h2>Payment Records</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Name</th><th>Amount</th><th>Status</th><th>Notes</th></tr></thead><tbody id="payTable"></tbody></table></div></div>
+</section>
+
+<!-- GST -->
+<section id="gst" class="section">
+<div class="panel">
+<h2>GST Record Management</h2>
+<p class="note">Record GST amounts shown on purchase and sales invoices. This module is for organising records, not calculating tax liability or filing GST returns.</p>
+<form id="gstForm">
+<div><label>Date</label><input type="date" id="gDate" required></div>
+<div><label>Transaction Type</label><select id="gType"><option>Sales GST</option><option>Purchase GST</option></select></div>
+<div><label>Invoice Number</label><input id="gInvoice" required></div>
+<div><label>Party Name</label><input id="gParty" required></div>
+<div><label>GST Amount (₹)</label><input type="number" id="gAmount" min="0" step="0.01" required></div>
+<div><button class="btn">Save GST Record</button></div>
+</form>
+</div>
+<div class="panel"><h2>GST Records</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Invoice</th><th>Party</th><th>GST Amount</th></tr></thead><tbody id="gTable"></tbody></table></div></div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="section">
+<div class="panel">
+<h2>Business Financial Summary</h2>
+<div class="cards">
+<div class="card"><small>Total Revenue</small><strong id="rIncome">₹0</strong></div>
+<div class="card"><small>Total Expenses</small><strong id="rExpense">₹0</strong></div>
+<div class="card"><small>Estimated Net Result</small><strong id="rProfit">₹0</strong></div>
+<div class="card"><small>Pending Payments</small><strong id="rPending">₹0</strong></div>
+</div>
+<p class="note">This summary uses manually recorded income and expense transactions. It is not a complete statutory financial statement or audited profit calculation.</p>
+<button class="btn" onclick="exportCSV()">Download All Records (CSV)</button>
+</div>
+</section>
+
+<div class="panel">
+<h3>Data Backup</h3>
+<p class="note">Records are stored in this browser on this device. Export CSV backups regularly. Clearing browser data may remove records.</p>
+<button class="btn" type="button" onclick="exportCSV()">Export Records to CSV</button>
+<button class="btn" type="button" onclick="clearData()" style="background:#a43c3c">Clear Demo Data</button>
+</div>
+
+</div>
+
+<footer>Sidona Business Management System | Student Project Prototype</footer>
+
+<script>
+const products=["Jaggery Powder","Pesi Gur","Haldi Gur","Masala Gur","Cube Gur","Peanut Gur","Dry Fruit Gur"];
+
+function load(key){
+ try{return JSON.parse(localStorage.getItem("sidona_all_"+key))||[]}
+ catch(e){return []}
+}
+function save(key,data){
+ localStorage.setItem("sidona_all_"+key,JSON.stringify(data));
+}
+
+let production=load("production");
+let materials=load("materials");
+let sales=load("sales");
+let forecasts=load("forecasts");
+let finance=load("finance");
+let budgets=load("budgets");
+let payments=load("payments");
+let gst=load("gst");
+
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+const month=new Date().toISOString().slice(0,7);
+
+["pDate","mDate","sDate","finDate","payDate","gDate"].forEach(id=>$(id).value=today);
+["fMonth","bMonth"].forEach(id=>$(id).value=month);
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function money(n){
+ return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+function rows(id,html){
+ $(id).innerHTML=html||'<tr><td colspan="8">No records available.</td></tr>';
+}
+function stock(product){
+ const made=production.filter(x=>x.product===product).reduce((a,x)=>a+x.quantity,0);
+ const sold=sales.filter(x=>x.product===product).reduce((a,x)=>a+x.quantity,0);
+ return made-sold;
+}
+function totals(){
+ const income=finance.filter(x=>x.type==="Income").reduce((a,x)=>a+x.amount,0);
+ const expense=finance.filter(x=>x.type==="Expense").reduce((a,x)=>a+x.amount,0);
+ const pending=payments.filter(x=>x.status==="Pending").reduce((a,x)=>a+x.amount,0);
+ const productionTotal=production.reduce((a,x)=>a+x.quantity,0);
+ const materialTotal=materials.filter(x=>x.material==="Sugarcane").reduce((a,x)=>a+x.quantity,0);
+ const stockTotal=products.reduce((a,p)=>a+stock(p),0);
+ const salesTotal=sales.reduce((a,x)=>a+x.amount,0);
+ return {income,expense,pending,productionTotal,materialTotal,stockTotal,salesTotal,net:income-expense};
+}
+function show(id,button){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+ button.classList.add("active");
+ render();
+}
+
+// Production
+$("productionForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ production.push({date:$("pDate").value,product:$("pProduct").value,quantity:+$("pQty").value});
+ save("production",production);e.target.reset();$("pDate").value=today;
+ render();alert("Production record saved.");
+});
+
+// Raw materials
+$("materialForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ materials.push({
+ date:$("mDate").value,material:$("mName").value,source:$("mSource").value,
+ supplier:$("mSupplier").value,quantity:+$("mQty").value,cost:+$("mCost").value
+ });
+ save("materials",materials);e.target.reset();$("mDate").value=today;
+ render();alert("Material record saved.");
+});
+
+// Sales
+$("salesForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const product=$("sProduct").value,quantity=+$("sQty").value;
+ if(quantity>stock(product)){
+  alert("Insufficient stock. Available: "+stock(product)+" kg");return;
+ }
+ sales.push({
+ date:$("sDate").value,customer:$("sCustomer").value,product,
+ quantity,amount:+$("sAmount").value,gst:+$("sGST").value
+ });
+ save("sales",sales);e.target.reset();$("sDate").value=today;
+ render();alert("Sales record saved.");
+});
+
+// Demand forecasting
+$("forecastForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const m=$("fMonth").value,p=$("fProduct").value;
+ forecasts=forecasts.filter(x=>!(x.month===m&&x.product===p));
+ forecasts.push({month:m,product:p,quantity:+$("fQty").value});
+ save("forecasts",forecasts);e.target.reset();$("fMonth").value=month;
+ render();alert("Monthly sales saved.");
+});
+function calculateForecast(){
+ const p=$("fProduct").value;
+ const list=forecasts.filter(x=>x.product===p).sort((a,b)=>a.month.localeCompare(b.month)).slice(-3);
+ if(!list.length){alert("Enter monthly sales records first.");return;}
+ const avg=list.reduce((a,x)=>a+x.quantity,0)/list.length;
+ $("fResult").textContent="Estimated demand for "+p+": "+avg.toFixed(2)+" kg";
+}
+
+// Income and expenses
+$("financeForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ finance.push({
+ date:$("finDate").value,type:$("finType").value,category:$("finCategory").value,
+ description:$("finDescription").value,amount:+$("finAmount").value
+ });
+ save("finance",finance);e.target.reset();$("finDate").value=today;
+ render();alert("Financial transaction saved.");
+});
+
+// Budget
+$("budgetForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ budgets.push({month:$("bMonth").value,category:$("bCategory").value,amount:+$("bAmount").value});
+ save("budgets",budgets);e.target.reset();$("bMonth").value=month;
+ render();alert("Budget saved.");
+});
+
+// Payment tracking
+$("paymentForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ payments.push({
+ date:$("payDate").value,type:$("payType").value,person:$("payPerson").value,
+ amount:+$("payAmount").value,status:$("payStatus").value,note:$("payNote").value
+ });
+ save("payments",payments);e.target.reset();$("payDate").value=today;
+ render();alert("Payment record saved.");
+});
+
+// GST records
+$("gstForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ gst.push({
+ date:$("gDate").value,type:$("gType").value,invoice:$("gInvoice").value,
+ party:$("gParty").value,amount:+$("gAmount").value
+ });
+ save("gst",gst);e.target.reset();$("gDate").value=today;
+ render();alert("GST record saved.");
+});
+
+// Render all screens
+function render(){
+ const t=totals();
+ $("dProduction").textContent=t.productionTotal.toFixed(1)+" kg";
+ $("dMaterials").textContent=t.materialTotal.toFixed(1)+" kg";
+ $("dStock").textContent=t.stockTotal.toFixed(1)+" kg";
+ $("dSales").textContent=money(t.salesTotal);
+ $("dExpenses").textContent=money(t.expense);
+ $("dProfit").textContent=money(t.net);
+
+ $("fIncome").textContent=money(t.income);
+ $("fExpense").textContent=money(t.expense);
+ $("fNet").textContent=money(t.net);
+ $("rIncome").textContent=money(t.income);
+ $("rExpense").textContent=money(t.expense);
+ $("rProfit").textContent=money(t.net);
+ $("rPending").textContent=money(t.pending);
+
+ rows("pTable",production.slice().reverse().map(x=>
+ `<tr><td>${safe(x.date)}</td><td>${safe(x.product)}</td><td>${x.quantity} kg</td></tr>`).join(""));
+
+ rows("mTable",materials.slice().reverse().map(x=>
+ `<tr><td>${safe(x.date)}</td><td>${safe(x.material)}</td><td>${safe(x.source)}</td><td>${safe(x.supplier)}</td><td>${x.quantity} kg</td><td>${money(x.cost)}</td></tr>`).join(""));
+
+ rows("iTable",products.map(p=>
+ `<tr><td>${p}</td><td>${stock(p).toFixed(1)} kg</td></tr>`).join(""));
+
+ rows("sTable",sales.slice().reverse().map(x=>
+ `<tr><td>${safe(x.date)}</td><td>${safe(x.customer)}</td><td>${safe(x.product)}</td><td>${x.quantity} kg</td><td>${money(x.amount)}</td><td>${money(x.gst)}</td></tr>`).join(""));
+
+ rows("fTable",forecasts.slice().reverse().map(x=>
+ `<tr><td>${safe(x.month)}</td><td>${safe(x.product)}</td><td>${x.quantity} kg</td></tr>`).join(""));
+
+ rows("finTable",finance.slice().reverse().map(x=>
+ `<tr><td>${safe(x.date)}</td><td>${safe(x.type)}</td><td>${safe(x.category)}</td><td>${safe(x.description)}</td><td>${money(x.amount)}</td></tr>`).join(""));
+
+ rows("bTable",budgets.slice().reverse().map(x=>{
+  const actual=finance.filter(f=>f.type==="Expense"&&f.category===x.category&&f.date.slice(0,7)===x.month).reduce((a,f)=>a+f.amount,0);
+  return `<tr><td>${safe(x.month)}</td><td>${safe(x.category)}</td><td>${money(x.amount)}</td><td>${money(actual)}</td><td>${money(x.amount-actual)}</td></tr>`;
+ }).join(""));
+
+ rows("payTable",payments.slice().reverse().map(x=>
+ `<tr><td>${safe(x.date)}</td><td>${safe(x.type)}</td><td>${safe(x.person)}</td><td>${money(x.amount)}</td><td>${safe(x.status)}</td><td>${safe(x.note)}</td></tr>`).join(""));
+
+ rows("gTable",gst.slice().reverse().map(x=>
+ `<tr><td>${safe(x.date)}</td><td>${safe(x.type)}</td><td>${safe(x.invoice)}</td><td>${safe(x.party)}</td><td>${money(x.amount)}</td></tr>`).join(""));
+}
+
+// CSV export
+function exportCSV(){
+ const all=[
+ ["Type","Date/Month","Details","Party/Source","Quantity","Amount"],
+ ...production.map(x=>["Production",x.date,x.product,"",x.quantity,""]),
+ ...materials.map(x=>["Material",x.date,x.material,x.source+" "+x.supplier,x.quantity,x.cost]),
+ ...sales.map(x=>["Sale",x.date,x.product,x.customer,x.quantity,x.amount]),
+ ...forecasts.map(x=>["Forecast history",x.month,x.product,"",x.quantity,""]),
+ ...finance.map(x=>[x.type,x.date,x.category,x.description,"",x.amount]),
+ ...budgets.map(x=>["Budget",x.month,x.category,"","",x.amount]),
+ ...payments.map(x=>[x.type,x.date,x.person,x.status,"",x.amount]),
+ ...gst.map(x=>["GST",x.date,x.type,x.invoice+" "+x.party,"",x.amount])
+ ];
+ const csv=all.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="Sidona_Business_Records.csv";a.click();URL.revokeObjectURL(url);
+}
+function clearData(){
+ if(!confirm("Are you sure you want to delete all records stored in this browser?"))return;
+ ["production","materials","sales","forecasts","finance","budgets","payments","gst"].forEach(k=>{
+  localStorage.removeItem("sidona_all_"+k);
+ });
+ production=[];materials=[];sales=[];forecasts=[];finance=[];budgets=[];payments=[];gst=[];
+ render();alert("Demo data cleared.");
+}
+render();
+</script>
+</body>
+</html>
